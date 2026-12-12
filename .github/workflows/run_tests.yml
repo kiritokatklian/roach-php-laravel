@@ -62,9 +62,14 @@ jobs:
       - name: Use the roach-php/core fork
         run: composer config repositories.roach-php-core vcs https://github.com/kiritokatklian/roach-php-core
 
+      - name: Allow end-of-life Laravel versions with known advisories
+        if: matrix.laravel == '10.*' || matrix.laravel == '11.*'
+        run: |
+          composer remove --dev roave/security-advisories --no-update
+          composer config policy.advisories.block false
+
       - name: Install dependencies
         run: |
-          composer config policy.advisories.block false
           composer require "laravel/framework:${{ matrix.laravel }}" "orchestra/testbench:${{ matrix.testbench }}" --no-interaction --no-update
           composer update --${{ matrix.dependency-version }} --prefer-dist --no-interaction
 
